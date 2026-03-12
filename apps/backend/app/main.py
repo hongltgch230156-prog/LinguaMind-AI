@@ -29,8 +29,9 @@ _provider = TranslationProvider()
 
 
 @app.get("/health")
-def health_check() -> dict[str, str]:
+def health_check() -> dict:
     return {
         "status": "ok",
         "translation_provider": _provider.active_provider,
+        "provider_configured": "gemini" if _provider.active_provider else "google",
     }

@@ -127,12 +127,21 @@ export function TranslationWorkspace() {
 
   const canTranslateText = useMemo(() => inputText.trim().length > 0 && !textLoading, [inputText, textLoading]);
 
-  // Fetch active AI provider on mount
+  // Fetch active AI provider on mount & poll every 30s
   useEffect(() => {
-    fetch('http://localhost:8000/health')
-      .then(r => r.json())
-      .then(d => setAiProvider(d.translation_provider || 'google'))
-      .catch(() => setAiProvider('google'));
+    function fetchProvider() {
+      fetch('http://localhost:8000/health')
+        .then(r => r.json())
+        .then(d => {
+          setAiProvider(d.translation_provider || 'google');
+        })
+        .catch(() => {
+          setAiProvider('google');
+        });
+    }
+    fetchProvider();
+    const id = setInterval(fetchProvider, 30_000);
+    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -552,11 +561,19 @@ export function TranslationWorkspace() {
             <span className="brand-icon">L</span>
             <span className="brand-text">LinguaMind <strong>AI</strong></span>
           </div>
-          <nav className="top-nav">
-            <a href="#workspace">Workspace</a>
-            <a href="#features">Features</a>
-            <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
-          </nav>
+          <div className="topbar-right">
+            {aiProvider && (
+              <div className={`provider-badge ${aiProvider === 'gemini' ? 'provider-gemini' : 'provider-google'}`}>
+                <span className="provider-dot" />
+                <span className="provider-name">{aiProvider === 'gemini' ? 'Gemini 2.5 Flash' : 'Google Translate'}</span>
+              </div>
+            )}
+            <nav className="top-nav">
+              <a href="#workspace">Workspace</a>
+              <a href="#features">Features</a>
+              <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
+            </nav>
+          </div>
         </div>
       </header>
 

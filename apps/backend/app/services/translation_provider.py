@@ -114,9 +114,11 @@ class TranslationProvider:
     @property
     def active_provider(self) -> str:
         """Return name of the currently active translation backend."""
-        if _want_gemini() and _get_gemini() is not None:
+        if _want_gemini() and _get_gemini() is not None and not _gemini_daily_quota_exhausted:
             return "gemini"
         return "google"
+
+
 
     # ──────────────────────────────────────────────────────────────────
     # Novel translation (Gemini only — no Google Translate fallback)
